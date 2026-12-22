@@ -378,4 +378,3 @@ window.NOVEL_DATA = {
     }
   ]
 };
-```[cite: 6]
