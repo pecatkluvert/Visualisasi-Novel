@@ -92,17 +92,39 @@
 
   function initGraph(rawData) {
     hideTooltip();
-    if (currentSimulation) currentSimulation.stop();
+    if (currentSimulation) {
+      currentSimulation.stop();
+      currentSimulation = null;
+    }
     viewport.selectAll("*").remove();
     svg.call(zoom.transform, d3.zoomIdentity);
 
-    const meta = rawData.meta || {};
-    const factions = Array.isArray(rawData.factions) ? rawData.factions : [];
-    const nodes = Array.isArray(rawData.nodes) ? rawData.nodes.map((n) => ({ ...n })) : [];
-    const links = Array.isArray(rawData.links) ? rawData.links.map((l) => ({ ...l })) : [];
-    const timeline = Array.isArray(rawData.timeline) ? rawData.timeline : [];
+    const safeData = rawData && typeof rawData === "object" ? rawData : {};
+    const meta = safeData.meta && typeof safeData.meta === "object" ? safeData.meta : {};
+    const factions = Array.isArray(safeData.factions) ? safeData.factions : [];
+    const rawNodes = Array.isArray(safeData.nodes) ? safeData.nodes : [];
+    const rawLinks = Array.isArray(safeData.links) ? safeData.links : [];
+    const timeline = Array.isArray(safeData.timeline) ? safeData.timeline : [];
 
-    if (!window.d3 || nodes.length === 0) return;
+    if (!window.d3 || rawNodes.length === 0) {
+      filterBar.innerHTML = "";
+      detailContent.innerHTML = `<div class="empty-state"><h2>Data tidak ditemukan</h2><p>Pastikan file data novel memiliki daftar tokoh (nodes) yang valid.</p></div>`;
+      timelineList.innerHTML = "";
+      return;
+    }
+
+    const nodes = rawNodes.map((n) => ({ ...n }));
+    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+    const factionMap = new Map(factions.map((f) => [f.id, f]));
+
+    // Saring link agar hanya menghubungkan node yang benar-benar ada
+    const links = rawLinks
+      .map((l) => ({ ...l }))
+      .filter((l) => {
+        const sId = typeof l.source === "object" && l.source !== null ? l.source.id : l.source;
+        const tId = typeof l.target === "object" && l.target !== null ? l.target.id : l.target;
+        return nodeMap.has(sId) && nodeMap.has(tId);
+      });
 
     // Update metadata halaman
     const titleText = meta.title || "Novel";
@@ -123,8 +145,6 @@
       document.documentElement.style.setProperty("--accent", "#38bdf8");
     }
 
-    const factionMap = new Map(factions.map((f) => [f.id, f]));
-    const nodeMap = new Map(nodes.map((n) => [n.id, n]));
     const activeFactions = new Set(factions.map((f) => f.id));
     const coreFactionId = factionMap.has(meta.coreFactionId) ? meta.coreFactionId : factions[0]?.id;
 
@@ -167,11 +187,11 @@
       return centers;
     }
 
-    let { width, height } = getSize();
-    let clusterCenters = buildClusterCenters(width, height);
+    let sizeState = getSize();
+    let clusterCenters = buildClusterCenters(sizeState.width, sizeState.height);
 
     function getClusterCenter(factionId) {
-      return clusterCenters.get(factionId) || { x: width / 2, y: height / 2 };
+      return clusterCenters.get(factionId) || { x: sizeState.width / 2, y: sizeState.height / 2 };
     }
 
     function isSameFactionLink(l) {
@@ -576,10 +596,8 @@
       timelineHighlightSet.clear();
       hideTooltip();
       renderTimeline();
-      const size = getSize();
-      width = size.width;
-      height = size.height;
-      clusterCenters = buildClusterCenters(width, height);
+      sizeState = getSize();
+      clusterCenters = buildClusterCenters(sizeState.width, sizeState.height);
       simulation
         .force("x", d3.forceX((d) => getClusterCenter(d.faction).x).strength(0.28))
         .force("y", d3.forceY((d) => getClusterCenter(d.faction).y).strength(0.28))
@@ -600,8 +618,14 @@
     const entry = NOVEL_LIBRARY.find((n) => n.id === novelId) || NOVEL_LIBRARY[0];
     if (!entry) return;
     novelSelect.value = entry.id;
-    const data = await loadScript(entry.src);
-    initGraph(data);
+    try {
+      const data = await loadScript(entry.src);
+      initGraph(data);
+    } catch (err) {
+      console.error(err);
+      document.getElementById("novelSubtitle").textContent =
+        `Gagal memuat ${entry.src}. Pastikan file tersedia dan jalankan melalui local server atau GitHub Pages.`;
+    }
   }
 
   renderNovelSelect();
