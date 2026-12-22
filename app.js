@@ -2,8 +2,9 @@
   // Daftarkan semua novel kamu di sini
   const NOVEL_LIBRARY = [
     { id: "kafka", label: "Kafka on the Shore", src: "data/kafka.js" },
-    { id: "mockingbird", label: "To Kill a Mockingbird", src: "data/mockingbird.js" }
-    { id: "prophet-song", label: "Prophet Song", src: "data/prophet-song.js" }
+    { id: "mockingbird", label: "To Kill a Mockingbird", src: "data/mockingbird.js" },
+    { id: "prophet-song", label: "Prophet Song", src: "data/prophet-song.js" },
+    { id: "moby-dick", label: "Moby-Dick", src: "data/moby-dick.js" }
   ];
 
   const fallbackColor = "#94a3b8";
