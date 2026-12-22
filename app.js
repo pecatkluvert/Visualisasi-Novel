@@ -3,6 +3,7 @@
   const NOVEL_LIBRARY = [
     { id: "kafka", label: "Kafka on the Shore", src: "data/kafka.js" },
     { id: "mockingbird", label: "To Kill a Mockingbird", src: "data/mockingbird.js" }
+    { id: "prophet-song", label: "Prophet Song", src: "data/prophet-song.js" }
   ];
 
   const fallbackColor = "#94a3b8";
