@@ -4,8 +4,8 @@
     { id: "kafka", label: "Kafka on the Shore", src: "data/kafka.js" },
     { id: "mockingbird", label: "To Kill a Mockingbird", src: "data/mockingbird.js" },
     { id: "prophet-song", label: "Prophet Song", src: "data/prophet-song.js" },
-    { id: "moby-dick", label: "Moby-Dick", src: "data/moby-dick.js" },
-    { id: "moby-dick", label: "Moby-Dick", src: "data/kairos.js" }
+    { id: "moby-dick", label: "Moby Dick", src: "data/moby-dick.js" },
+    { id: "kairos", label: "Kairos", src: "data/kairos.js" }
   ];
 
   const fallbackColor = "#94a3b8";
