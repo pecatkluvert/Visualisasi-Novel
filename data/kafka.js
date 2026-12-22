@@ -284,4 +284,4 @@ window.NOVEL_DATA = {
     }
   ]
 };
-```[cite: 5]
+
